@@ -27,7 +27,9 @@ This runs `scripts/csv-to-json.mjs` and writes
 each point as a true-scale 36 mm square over a 10 m square grid; overlapping
 points remain at their measured positions. Scroll or pinch to zoom and drag to
 pan; hover over a point on desktop or press it on mobile to see its details.
-IDs remain strings, while `x`, `y`, `heading`, and `type` are numbers.
+Use the floating search box to find a point by ID; the first matching point is
+centered at maximum zoom. IDs remain strings, while `x`, `y`, `heading`, and
+`type` are numbers.
 
 The converter is not run automatically during `pnpm build`. Run it after
 updating the CSV, then commit the generated JSON if it is intended to be

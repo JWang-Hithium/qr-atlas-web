@@ -31,6 +31,74 @@
   vector-effect: non-scaling-stroke;
 }
 
+.point-search-panel {
+  position: absolute;
+  z-index: 2;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid #d7dee8;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 4px 14px rgb(15 23 42 / 16%);
+}
+
+.point-search-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #172033;
+  font: 600 13px/1.3 system-ui, sans-serif;
+}
+
+.point-search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.point-search-input,
+.point-search-button {
+  box-sizing: border-box;
+  min-height: 40px;
+  border: 1px solid #c7d0de;
+  border-radius: 8px;
+  font: 14px system-ui, sans-serif;
+}
+
+.point-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  color: #172033;
+  background: #fff;
+}
+
+.point-search-button {
+  padding: 8px 14px;
+  border-color: #12233f;
+  color: #fff;
+  background: #12233f;
+  font-weight: 600;
+}
+
+.point-search-input:focus-visible,
+.point-search-button:focus-visible {
+  outline: 3px solid #6b9cff;
+  outline-offset: 2px;
+}
+
+.point-search-button:disabled {
+  opacity: 0.55;
+}
+
+.point-search-message {
+  margin: 8px 0 0;
+  color: #b42318;
+  font: 12px/1.4 system-ui, sans-serif;
+}
+
 .point-tooltip {
   position: absolute;
   z-index: 1;
@@ -63,4 +131,18 @@
   color: #b42318;
   font: 16px/1.5 system-ui, sans-serif;
   text-align: center;
+}
+
+@media (max-width: 600px) {
+  .point-search-panel {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+  }
+
+  .point-search-input,
+  .point-search-button {
+    min-height: 48px;
+    font-size: 16px;
+  }
 }

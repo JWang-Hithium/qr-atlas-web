@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
+import type { FormEvent, PointerEvent } from 'react'
 import './App.css'
 
 type PlantPoint = {
@@ -240,6 +240,8 @@ function App() {
   const [pressedPointIndex, setPressedPointIndex] = useState<number | null>(
     null,
   )
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchMessage, setSearchMessage] = useState<string | null>(null)
   const [transform, setTransform] = useState<PointTransform>({
     x: 0,
     y: 0,
@@ -355,6 +357,34 @@ function App() {
     window.addEventListener('resize', updatePosition)
     return () => window.removeEventListener('resize', updatePosition)
   }, [tooltipIndex, tooltipPosition, transform])
+
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const query = searchQuery.trim()
+    if (!query) {
+      return
+    }
+
+    const pointIndex = points.findIndex(
+      (point) => point.id.toLowerCase() === query.toLowerCase(),
+    )
+    if (pointIndex === -1) {
+      setSearchMessage(`No point found with ID "${query}".`)
+      setPressedPointIndex(null)
+      setHoveredPointIndex(null)
+      return
+    }
+
+    const position = mapGeometry.positions[pointIndex]
+    setSearchMessage(null)
+    setHoveredPointIndex(null)
+    setPressedPointIndex(pointIndex)
+    setTransform({
+      scale: maxScale,
+      x: viewWidth / 2 - position.x * maxScale,
+      y: viewHeight / 2 - position.y * maxScale,
+    })
+  }
 
   function handlePointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.pointerType === 'mouse' && event.button !== 0) {
@@ -550,6 +580,45 @@ function App() {
           ))}
         </g>
       </svg>
+      <form
+        className="point-search-panel"
+        role="search"
+        aria-label="Find a point by ID"
+        onSubmit={handleSearchSubmit}
+      >
+        <label className="point-search-label" htmlFor="point-search-input">
+          Search point ID
+        </label>
+        <div className="point-search-controls">
+          <input
+            id="point-search-input"
+            className="point-search-input"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            placeholder="Enter point ID"
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value)
+              setSearchMessage(null)
+            }}
+            disabled={points.length === 0}
+          />
+          <button
+            className="point-search-button"
+            type="submit"
+            disabled={!searchQuery.trim() || points.length === 0}
+          >
+            Find
+          </button>
+        </div>
+        {searchMessage && (
+          <p className="point-search-message" role="status">
+            {searchMessage}
+          </p>
+        )}
+      </form>
       {tooltipPoint && tooltipStyle && (
         <div className="point-tooltip" role="tooltip" style={tooltipStyle}>
           <strong>{tooltipPoint.id}</strong>
