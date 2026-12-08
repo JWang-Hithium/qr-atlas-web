@@ -16,6 +16,14 @@
   fill: #12233f;
 }
 
+.point-highlight {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
 .grid-square {
   fill: none;
   stroke: #d7dee8;
