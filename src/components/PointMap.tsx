@@ -29,6 +29,13 @@ type Gesture =
       pointAtMidpoint: Position
     }
 
+type Bounds = {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
 type Props = {
   points: PlantPoint[]
   geometry: MapGeometry
@@ -41,6 +48,39 @@ type Props = {
 }
 
 const pointDisplaySize = 3
+const cullingOverscan = 32
+
+function getSvgScreenMetrics(svg: SVGSVGElement) {
+  const matrix = svg.getScreenCTM()
+  if (!matrix) {
+    return null
+  }
+
+  const rect = svg.getBoundingClientRect()
+  const screenCorners = [
+    { x: rect.left - cullingOverscan, y: rect.top - cullingOverscan },
+    { x: rect.right + cullingOverscan, y: rect.top - cullingOverscan },
+    { x: rect.right + cullingOverscan, y: rect.bottom + cullingOverscan },
+    { x: rect.left - cullingOverscan, y: rect.bottom + cullingOverscan },
+  ]
+  const svgCorners = screenCorners.map(({ x, y }) => {
+    const point = svg.createSVGPoint()
+    point.x = x
+    point.y = y
+    const position = point.matrixTransform(matrix.inverse())
+    return { x: position.x, y: position.y }
+  })
+
+  return {
+    scale: Math.hypot(matrix.a, matrix.b),
+    bounds: {
+      left: Math.min(...svgCorners.map((point) => point.x)),
+      top: Math.min(...svgCorners.map((point) => point.y)),
+      right: Math.max(...svgCorners.map((point) => point.x)),
+      bottom: Math.max(...svgCorners.map((point) => point.y)),
+    },
+  }
+}
 
 function PointMap({
   points,
@@ -57,6 +97,12 @@ function PointMap({
     top: number
   } | null>(null)
   const [svgScreenScale, setSvgScreenScale] = useState(1)
+  const [svgViewportBounds, setSvgViewportBounds] = useState<Bounds>({
+    left: 0,
+    top: 0,
+    right: viewWidth,
+    bottom: viewHeight,
+  })
   const mapRef = useRef<SVGSVGElement>(null)
   const pointerPositions = useRef(new Map<number, Position>())
   const gesture = useRef<Gesture | null>(null)
@@ -72,15 +118,16 @@ function PointMap({
       return
     }
 
-    const updateScreenScale = () => {
-      const screenScale = svg.getScreenCTM()?.a
-      if (screenScale) {
-        setSvgScreenScale(Math.abs(screenScale))
+    const updateScreenMetrics = () => {
+      const metrics = getSvgScreenMetrics(svg)
+      if (metrics) {
+        setSvgScreenScale(metrics.scale)
+        setSvgViewportBounds(metrics.bounds)
       }
     }
-    const resizeObserver = new ResizeObserver(updateScreenScale)
+    const resizeObserver = new ResizeObserver(updateScreenMetrics)
     resizeObserver.observe(svg)
-    updateScreenScale()
+    updateScreenMetrics()
     return () => resizeObserver.disconnect()
   }, [])
 
@@ -298,12 +345,12 @@ function PointMap({
   )
   const visibleBounds = useMemo(
     () => ({
-      left: -transform.x / transform.scale,
-      top: -transform.y / transform.scale,
-      right: (viewWidth - transform.x) / transform.scale,
-      bottom: (viewHeight - transform.y) / transform.scale,
+      left: (svgViewportBounds.left - transform.x) / transform.scale,
+      top: (svgViewportBounds.top - transform.y) / transform.scale,
+      right: (svgViewportBounds.right - transform.x) / transform.scale,
+      bottom: (svgViewportBounds.bottom - transform.y) / transform.scale,
     }),
-    [transform.scale, transform.x, transform.y],
+    [svgViewportBounds, transform.scale, transform.x, transform.y],
   )
   const visibleGridSquares = useMemo(
     () =>
