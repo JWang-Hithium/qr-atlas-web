@@ -1,5 +1,19 @@
-main {
+.map-page {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.map-error {
   display: grid;
-  flex: 1;
+  width: 100vw;
+  height: 100svh;
   place-items: center;
+  box-sizing: border-box;
+  padding: 24px;
+  color: #b42318;
+  font: 16px/1.5 system-ui, sans-serif;
+  text-align: center;
 }
