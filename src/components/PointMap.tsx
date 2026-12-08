@@ -343,6 +343,7 @@ function PointMap({
     geometry.squareSize,
     pointDisplaySize / (svgScreenScale * transform.scale),
   )
+  const pointHighlightPadding = 3 / (svgScreenScale * transform.scale)
   const visibleBounds = useMemo(
     () => ({
       left: (svgViewportBounds.left - transform.x) / transform.scale,
@@ -415,6 +416,24 @@ function PointMap({
               aria-hidden="true"
             />
           ))}
+          {tooltipIndex !== null && tooltipPosition && (
+            <rect
+              className="point-highlight"
+              x={
+                tooltipPosition.x -
+                pointSquareSize / 2 -
+                pointHighlightPadding
+              }
+              y={
+                tooltipPosition.y -
+                pointSquareSize / 2 -
+                pointHighlightPadding
+              }
+              width={pointSquareSize + pointHighlightPadding * 2}
+              height={pointSquareSize + pointHighlightPadding * 2}
+              aria-hidden="true"
+            />
+          )}
         </g>
       </svg>
       {tooltipPoint && tooltipStyle && (
