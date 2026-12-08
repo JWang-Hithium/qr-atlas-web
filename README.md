@@ -24,10 +24,10 @@ pnpm convert:data
 This runs `scripts/csv-to-json.mjs` and writes
 `public/data/axis_table.json`. The JSON uses a `plant-local` coordinate system;
 `x` and `y` are meter coordinates, not longitude and latitude. The map renders
-each point as a 3 px square over a 10 m square grid. The square size scales
-inversely with map zoom, keeping markers visible while preserving their
-positions. Scroll or pinch to zoom and drag to pan; hover over a point on
-desktop or press it on mobile to see its details.
+each point over a 10 m square grid. Markers stay at least 3 px wide when zoomed
+out and grow with zoom to represent their true 36 mm square size. Scroll or
+pinch to zoom and drag to pan; hover over a point on desktop or press it on
+mobile to see its details.
 Use the floating search box to find a point by ID; the first matching point is
 centered at maximum zoom. IDs remain strings, while `x`, `y`, `heading`, and
 `type` are numbers.

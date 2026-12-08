@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, PointerEvent, SetStateAction } from 'react'
 import {
   findNearestPointIndex,
@@ -292,8 +292,44 @@ function PointMap({
     }
   }
 
-  const pointSquareSize =
-    pointDisplaySize / (svgScreenScale * transform.scale)
+  const pointSquareSize = Math.max(
+    geometry.squareSize,
+    pointDisplaySize / (svgScreenScale * transform.scale),
+  )
+  const visibleBounds = useMemo(
+    () => ({
+      left: -transform.x / transform.scale,
+      top: -transform.y / transform.scale,
+      right: (viewWidth - transform.x) / transform.scale,
+      bottom: (viewHeight - transform.y) / transform.scale,
+    }),
+    [transform.scale, transform.x, transform.y],
+  )
+  const visibleGridSquares = useMemo(
+    () =>
+      geometry.gridSquares.flatMap((square, index) =>
+        square.x <= visibleBounds.right &&
+        square.x + square.size >= visibleBounds.left &&
+        square.y <= visibleBounds.bottom &&
+        square.y + square.size >= visibleBounds.top
+          ? [{ square, index }]
+          : [],
+      ),
+    [geometry.gridSquares, visibleBounds],
+  )
+  const visiblePoints = useMemo(
+    () =>
+      geometry.positions.flatMap((position, index) => {
+        const halfSize = pointSquareSize / 2
+        return position.x + halfSize >= visibleBounds.left &&
+          position.x - halfSize <= visibleBounds.right &&
+          position.y + halfSize >= visibleBounds.top &&
+          position.y - halfSize <= visibleBounds.bottom
+          ? [{ position, index }]
+          : []
+      }),
+    [geometry.positions, pointSquareSize, visibleBounds],
+  )
 
   return (
     <>
@@ -310,7 +346,7 @@ function PointMap({
         onPointerLeave={handlePointerLeave}
       >
         <g transform={`translate(${transform.x} ${transform.y}) scale(${transform.scale})`}>
-          {geometry.gridSquares.map((square, index) => (
+          {visibleGridSquares.map(({ square, index }) => (
             <rect
               key={index}
               className="grid-square"
@@ -321,7 +357,7 @@ function PointMap({
               aria-hidden="true"
             />
           ))}
-          {geometry.positions.map((position, index) => (
+          {visiblePoints.map(({ position, index }) => (
             <rect
               key={`${points[index].id}-${index}`}
               className="point-square"
