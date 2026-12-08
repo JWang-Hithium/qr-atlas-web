@@ -1,5 +1,6 @@
 {
   "coordinateSystem": "plant-local",
+  "units": "meters",
   "points": [
     {
       "id": "9162",

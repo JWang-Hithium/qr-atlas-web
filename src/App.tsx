@@ -19,6 +19,11 @@ type PointTransform = Position & {
   scale: number
 }
 
+type MapGeometry = {
+  positions: Position[]
+  squareSize: number
+}
+
 type Gesture =
   | { kind: 'pan'; lastPosition: Position }
   | {
@@ -56,6 +61,7 @@ function parsePointData(value: unknown): PlantPoint[] {
   if (
     !isRecord(value) ||
     value.coordinateSystem !== 'plant-local' ||
+    value.units !== 'meters' ||
     !Array.isArray(value.points) ||
     !value.points.every(isPlantPoint) ||
     value.points.length === 0
@@ -95,12 +101,13 @@ function getMidpoint(first: Position, second: Position): Position {
   }
 }
 
-function createPointPositions(points: PlantPoint[]): Position[] {
+function createMapGeometry(points: PlantPoint[]): MapGeometry {
   if (points.length === 0) {
-    return []
+    return { positions: [], squareSize: 0 }
   }
 
   const padding = 48
+  const squareSideMeters = 0.036
   const minX = Math.min(...points.map((point) => point.x))
   const maxX = Math.max(...points.map((point) => point.x))
   const minY = Math.min(...points.map((point) => point.y))
@@ -116,10 +123,13 @@ function createPointPositions(points: PlantPoint[]): Position[] {
   const mapLeft = (viewWidth - mapWidth) / 2
   const mapTop = (viewHeight - mapHeight) / 2
 
-  return points.map((point) => ({
-    x: mapLeft + (point.x - minX) * scale,
-    y: mapTop + mapHeight - (point.y - minY) * scale,
-  }))
+  return {
+    positions: points.map((point) => ({
+      x: mapLeft + (point.x - minX) * scale,
+      y: mapTop + mapHeight - (point.y - minY) * scale,
+    })),
+    squareSize: squareSideMeters * scale,
+  }
 }
 
 function App() {
@@ -215,7 +225,7 @@ function App() {
     return () => mapElement.removeEventListener('wheel', handleWheel)
   }, [error])
 
-  const positions = useMemo(() => createPointPositions(points), [points])
+  const mapGeometry = useMemo(() => createMapGeometry(points), [points])
 
   function handlePointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.pointerType === 'mouse' && event.button !== 0) {
@@ -332,13 +342,14 @@ function App() {
         onPointerCancel={handlePointerEnd}
       >
         <g transform={`translate(${transform.x} ${transform.y}) scale(${transform.scale})`}>
-          {positions.map((position, index) => (
-            <circle
+          {mapGeometry.positions.map((position, index) => (
+            <rect
               key={`${points[index].id}-${index}`}
-              className="point-dot"
-              cx={position.x}
-              cy={position.y}
-              r="2.7"
+              className="point-square"
+              x={position.x - mapGeometry.squareSize / 2}
+              y={position.y - mapGeometry.squareSize / 2}
+              width={mapGeometry.squareSize}
+              height={mapGeometry.squareSize}
               aria-hidden="true"
             />
           ))}

@@ -60,6 +60,7 @@ const points = records.map((record, index) => {
 
 const output = {
   coordinateSystem: 'plant-local',
+  units: 'meters',
   points,
 }
 

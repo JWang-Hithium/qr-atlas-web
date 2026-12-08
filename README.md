@@ -23,8 +23,10 @@ pnpm convert:data
 
 This runs `scripts/csv-to-json.mjs` and writes
 `public/data/axis_table.json`. The JSON uses a `plant-local` coordinate system;
-`x` and `y` are preserved as local coordinates, not longitude and latitude.
-IDs remain strings, while `x`, `y`, `heading`, and `type` are numbers.
+`x` and `y` are meter coordinates, not longitude and latitude. The map renders
+each point as a true-scale 36 mm square; overlapping points remain at their
+measured positions. IDs remain strings, while `x`, `y`, `heading`, and `type`
+are numbers.
 
 The converter is not run automatically during `pnpm build`. Run it after
 updating the CSV, then commit the generated JSON if it is intended to be
