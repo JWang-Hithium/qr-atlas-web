@@ -40,6 +40,8 @@ type Props = {
   onSelectPoint: (index: number | null) => void
 }
 
+const pointDisplaySize = 3
+
 function PointMap({
   points,
   geometry,
@@ -54,6 +56,7 @@ function PointMap({
     left: number
     top: number
   } | null>(null)
+  const [svgScreenScale, setSvgScreenScale] = useState(1)
   const mapRef = useRef<SVGSVGElement>(null)
   const pointerPositions = useRef(new Map<number, Position>())
   const gesture = useRef<Gesture | null>(null)
@@ -62,6 +65,24 @@ function PointMap({
     tooltipIndex === null ? undefined : points[tooltipIndex]
   const tooltipPosition =
     tooltipIndex === null ? undefined : geometry.positions[tooltipIndex]
+
+  useLayoutEffect(() => {
+    const svg = mapRef.current
+    if (!svg) {
+      return
+    }
+
+    const updateScreenScale = () => {
+      const screenScale = svg.getScreenCTM()?.a
+      if (screenScale) {
+        setSvgScreenScale(Math.abs(screenScale))
+      }
+    }
+    const resizeObserver = new ResizeObserver(updateScreenScale)
+    resizeObserver.observe(svg)
+    updateScreenScale()
+    return () => resizeObserver.disconnect()
+  }, [])
 
   useEffect(() => {
     const mapElement = mapRef.current
@@ -271,6 +292,9 @@ function PointMap({
     }
   }
 
+  const pointSquareSize =
+    pointDisplaySize / (svgScreenScale * transform.scale)
+
   return (
     <>
       <svg
@@ -301,10 +325,10 @@ function PointMap({
             <rect
               key={`${points[index].id}-${index}`}
               className="point-square"
-              x={position.x - geometry.squareSize / 2}
-              y={position.y - geometry.squareSize / 2}
-              width={geometry.squareSize}
-              height={geometry.squareSize}
+              x={position.x - pointSquareSize / 2}
+              y={position.y - pointSquareSize / 2}
+              width={pointSquareSize}
+              height={pointSquareSize}
               aria-hidden="true"
             />
           ))}

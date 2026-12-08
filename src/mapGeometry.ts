@@ -11,7 +11,6 @@ export type PointTransform = Position & {
 
 export type MapGeometry = {
   positions: Position[]
-  squareSize: number
   gridSquares: { x: number; y: number; size: number }[]
 }
 
@@ -124,12 +123,11 @@ export function getTooltipPosition(
 
 export function createMapGeometry(points: PlantPoint[]): MapGeometry {
   if (points.length === 0) {
-    return { positions: [], squareSize: 0, gridSquares: [] }
+    return { positions: [], gridSquares: [] }
   }
 
   const padding = 48
   const gridSpacingMeters = 10
-  const squareSideMeters = 0.036
   const minX =
     Math.floor(
       Math.min(...points.map((point) => point.x)) / gridSpacingMeters,
@@ -178,7 +176,6 @@ export function createMapGeometry(points: PlantPoint[]): MapGeometry {
       x: mapLeft + (point.x - minX) * scale,
       y: mapTop + mapHeight - (point.y - minY) * scale,
     })),
-    squareSize: squareSideMeters * scale,
     gridSquares,
   }
 }
